@@ -30,8 +30,8 @@ Decimal phases appear between their surrounding integers in numeric order.
   5. Given multiple transactions on the same effective date, the function handles them correctly without errors
 **Plans:** 2 plans
 Plans:
-- [ ] 01-01-PLAN.md -- Package scaffold, validation layer, and vectorized XNPV formula
-- [ ] 01-02-PLAN.md -- Bracket subdivision solver and smoke tests for all 14 requirements
+- [x] 01-01-PLAN.md -- Package scaffold, validation layer, and vectorized XNPV formula
+- [x] 01-02-PLAN.md -- Bracket subdivision solver and smoke tests for all 14 requirements
 
 ### Phase 2: Test Suite
 **Goal**: A pytest suite validates the numerical core against Excel-verified known answers and documents the NULL contract for every degenerate input pattern
