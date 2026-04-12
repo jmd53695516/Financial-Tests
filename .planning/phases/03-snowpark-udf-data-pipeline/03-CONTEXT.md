@@ -6,7 +6,7 @@
 <domain>
 ## Phase Boundary
 
-Build a deployable Snowpark Python UDF that queries the HIERARCHY and TRANSACTIONS tables via DataFrames, joins and aggregates cash flows in SQL, computes XIRR using the existing solver from Phase 1, and returns a scalar float or NULL. The UDF accepts a fund_id and as_of_date, handles all data access internally, and is deployed via DDL.
+Build a deployable Snowpark Python UDF that accepts pre-aggregated cash flow arrays (dates and amounts), computes XIRR using the existing solver from Phase 1, and returns a scalar float or NULL. Data access (joining HIERARCHY and TRANSACTIONS, filtering, aggregation) happens in the calling SQL layer, not inside the UDF. The UDF is a pure calculator deployed via DDL. A reference SQL query demonstrates the full pipeline (join, filter, aggregate, call UDF).
 
 </domain>
 
@@ -21,8 +21,8 @@ Build a deployable Snowpark Python UDF that queries the HIERARCHY and TRANSACTIO
 - **D-05:** `HIERARCHY.weight` column controls the sign (+/-) applied to `TRANSACTIONS.amount` — the product `amount * weight` gives the signed cash flow
 
 ### UDF Interface & Deployment
-- **D-06:** UDF signature: `fund_id INT, as_of_date DATE` → returns `FLOAT` (NULL for no-solution)
-- **D-07:** UDF deployed via `CREATE OR REPLACE FUNCTION` DDL statement (not programmatic registration)
+- **D-06:** UDF signature: `CALCULATE_XIRR(dates ARRAY, amounts ARRAY)` → returns `FLOAT` (NULL for no-solution). The UDF is a pure calculator — it receives pre-aggregated arrays, not raw table references. Data access happens in the calling SQL.
+- **D-07:** UDF deployed via `CREATE OR REPLACE FUNCTION` DDL statement (Python UDF, not stored procedure)
 - **D-08:** scipy and numpy versions pinned to Snowflake Anaconda channel availability
 
 ### As-of Date Filtering & NAV Logic
@@ -31,14 +31,15 @@ Build a deployable Snowpark Python UDF that queries the HIERARCHY and TRANSACTIO
 - **D-11:** NAV terminal cash flow: SUM of weighted rows with `hierarchy_id = 97`, filtered by same as-of date rule
 - **D-12:** NAV cash flow assigned the `as_of_date` as its effective date for XIRR calculation (not the row's original effective_date)
 
-### SQL Aggregation
+### SQL Aggregation (calling layer, not inside UDF)
 - **D-13:** Aggregation formula: `GROUP BY effective_date, SUM(amount * weight)` — one signed cash flow per date
-- **D-14:** IRR and NAV aggregations are separate queries (different hierarchy_id filters), combined before passing to solver
+- **D-14:** IRR and NAV aggregations are separate queries (different hierarchy_id filters), combined in SQL before passing arrays to UDF
+- **D-15:** Phase delivers a reference SQL query demonstrating the full pipeline: join HIERARCHY to TRANSACTIONS, filter by fund_id and gl_date <= as_of_date, aggregate by effective_date, append NAV with as_of_date, call CALCULATE_XIRR with the resulting arrays
 
 ### Claude's Discretion
-- SQL vs Python aggregation strategy — Claude decides based on performance considerations (SQL-level via DataFrames recommended for 2M+ row funds)
-- Table schema qualification (whether to use schema prefix like `schema.TRANSACTIONS`)
 - Internal code organization (module structure, helper functions)
+- How to convert ARRAY inputs to Python lists inside the UDF handler
+- Reference SQL structure (CTE vs subquery vs view)
 
 </decisions>
 
@@ -68,7 +69,7 @@ No external specs — requirements fully captured in decisions above.
 ## Existing Code Insights
 
 ### Reusable Assets
-- `xirr_calculator.xirr(dates, amounts, guess)` — Phase 1 solver accepts `list[date]` and `list[float]`, returns `float | None`. UDF wraps this after SQL aggregation.
+- `xirr_calculator.xirr(dates, amounts, guess)` — Phase 1 solver accepts `list[date]` and `list[float]`, returns `float | None`. UDF handler converts ARRAY inputs and delegates to this.
 - `xirr_calculator.validation.validate_inputs()` — Already handles same-day aggregation, sign change check, minimum 2 flows. UDF does NOT need to re-implement these guards.
 
 ### Established Patterns
@@ -77,9 +78,9 @@ No external specs — requirements fully captured in decisions above.
 - ACT/365 day-count basis built into `xnpv()` function
 
 ### Integration Points
-- UDF calls `xirr(dates, amounts)` after converting DataFrame results to Python lists
-- `effective_date` from SQL becomes `datetime.date` objects for the solver
-- Signed amounts (`amount * weight`) from SQL become the `amounts` list
+- UDF receives ARRAY inputs from calling SQL, converts to Python lists, calls `xirr(dates, amounts)`
+- Calling SQL handles join, filter, aggregation — UDF is a pure calculator
+- `effective_date` values arrive as ARRAY elements; UDF converts to `datetime.date` objects for the solver
 
 </code_context>
 
