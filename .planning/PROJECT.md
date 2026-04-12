@@ -12,13 +12,13 @@ Accurate XIRR calculation that handles PE edge cases (multiple IRRs, non-converg
 
 ### Validated
 
-(None yet — ship to validate)
+- [x] XIRR calculation matching Excel's XIRR behavior for standard cash flows — Validated in Phase 1: Numerical Core
+- [x] Handles multiple IRR scenarios (sign changes producing multiple valid rates) — Validated in Phase 1: Numerical Core (smallest positive root selection)
+- [x] Graceful handling when IRR does not converge (no-solution cases) — Validated in Phase 1: Numerical Core (returns None, never raises)
 
 ### Active
 
-- [ ] XIRR calculation matching Excel's XIRR behavior for standard cash flows
-- [ ] Handles multiple IRR scenarios (sign changes producing multiple valid rates)
-- [ ] Graceful handling when IRR does not converge (no-solution cases)
+- [ ] Performant with large datasets (hundreds of cash flows per fund, many funds)
 - [ ] Performant with large datasets (hundreds of cash flows per fund, many funds)
 - [ ] Compatible with Snowpark Python UDF constraints (limited package set)
 - [ ] Returns single rate value as output
@@ -68,7 +68,7 @@ Accurate XIRR calculation that handles PE edge cases (multiple IRRs, non-converg
 |----------|-----------|---------|
 | Snowpark UDF over external function | Simpler deployment, lower latency, no infrastructure to manage | Confirmed |
 | UDF queries tables directly | UDF uses Snowpark session to access hierarchy/transactions tables, aggregate via DataFrames — not a pass-through calculator | Confirmed |
-| Newton-Raphson / Brent's method for root finding | Standard numerical approach for IRR; scipy available in Snowpark | -- Pending |
+| Brent's method (brentq) for root finding | Standard numerical approach for IRR; scipy available in Snowpark; bracket subdivision over (-0.9999, 10.0) with 100 points | Confirmed — Phase 1 |
 
 ## Evolution
 
@@ -88,4 +88,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-04-12 after milestone v1.0 start*
+*Last updated: 2026-04-12 after Phase 1 (Numerical Core) complete*
