@@ -36,7 +36,10 @@ Accurate XIRR calculation that handles PE edge cases (multiple IRRs, non-converg
 - **Domain:** Private equity fund performance measurement
 - **Environment:** Snowflake Snowpark Python UDFs have a limited package ecosystem (numpy, scipy available; some packages restricted)
 - **Cash flow patterns:** PE funds have irregular capital calls (negative) and distributions (positive) with unpredictable timing — classic XIRR use case
-- **Integration:** Function will be called by a Snowflake stored procedure that passes dates and amounts from database tables
+- **Data model:** Hierarchy table maps transaction types to calculations (market value vs IRR cash flows) with a weight column controlling sign (+/-). Transactions table holds fund data with both GL posted date and effective date. The hierarchy join + weight multiplication happens upstream in the stored procedure.
+- **Date logic:** UDF receives both effective dates (used for XIRR day fractions) and GL posted dates (used for as-of date filtering). An as-of date parameter controls which transactions are included.
+- **NAV-as-terminal:** Market value (computed via hierarchy join on a different ID) is included as the final positive cash flow for in-progress fund IRR calculations.
+- **Integration:** Function will be called by a Snowflake stored procedure that passes pre-computed signed cash flows, effective dates, GL dates, and an as-of date
 - **Precision:** Should produce results consistent with Excel XIRR for standard cases
 
 ## Constraints
