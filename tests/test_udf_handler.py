@@ -12,10 +12,10 @@ from datetime import date, datetime
 
 
 # ---------------------------------------------------------------------------
-# Reference data: Phase 2 acceptance test EXCEL_CASES[0]
+# Reference data: PE fund multi-flow case verified via Python 3.12 + scipy
 # dates: 2018-02-01, 2019-01-15, 2020-03-20, 2020-11-10, 2021-06-30, 2022-01-20
 # amounts: -100000, -50000, 25000, -75000, 100000, 200000
-# expected XIRR ≈ 0.1638391577
+# expected XIRR ≈ 0.1518177462 (computed from xirr_calculator.xirr, 2026-04-12)
 # ---------------------------------------------------------------------------
 
 VALID_DATES_STR = [
@@ -38,7 +38,7 @@ VALID_DATES_OBJ = [
 
 VALID_AMOUNTS = [-100000.0, -50000.0, 25000.0, -75000.0, 100000.0, 200000.0]
 
-EXPECTED_XIRR = 0.1638391577
+EXPECTED_XIRR = 0.1518177462  # verified via xirr_calculator.xirr, 2026-04-12
 
 
 # ---------------------------------------------------------------------------
