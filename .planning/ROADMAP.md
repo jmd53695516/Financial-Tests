@@ -28,7 +28,10 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. Given a convergence failure within the bracket, the function returns NULL (not 0.0, not NaN, not an exception)
   4. Given multiple sign changes in the cash flow series, the function applies the documented deterministic selection strategy (smallest positive root) and returns a single scalar
   5. Given multiple transactions on the same effective date, the function handles them correctly without errors
-**Plans**: TBD
+**Plans:** 2 plans
+Plans:
+- [ ] 01-01-PLAN.md -- Package scaffold, validation layer, and vectorized XNPV formula
+- [ ] 01-02-PLAN.md -- Bracket subdivision solver and smoke tests for all 14 requirements
 
 ### Phase 2: Test Suite
 **Goal**: A pytest suite validates the numerical core against Excel-verified known answers and documents the NULL contract for every degenerate input pattern
@@ -55,10 +58,10 @@ Decimal phases appear between their surrounding integers in numeric order.
 ## Progress
 
 **Execution Order:**
-Phases execute in numeric order: 1 → 2 → 3
+Phases execute in numeric order: 1 -> 2 -> 3
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Numerical Core | 0/? | Not started | - |
+| 1. Numerical Core | 0/2 | Planning complete | - |
 | 2. Test Suite | 0/? | Not started | - |
 | 3. Snowpark UDF & Data Pipeline | 0/? | Not started | - |
