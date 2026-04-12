@@ -86,13 +86,40 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| _(populated during roadmap creation)_ | | |
+| NUM-01 | Phase 1 | Pending |
+| NUM-02 | Phase 1 | Pending |
+| NUM-03 | Phase 1 | Pending |
+| NUM-04 | Phase 1 | Pending |
+| NUM-05 | Phase 1 | Pending |
+| NUM-06 | Phase 1 | Pending |
+| INP-01 | Phase 1 | Pending |
+| INP-02 | Phase 1 | Pending |
+| INP-03 | Phase 1 | Pending |
+| INP-04 | Phase 1 | Pending |
+| EDGE-01 | Phase 1 | Pending |
+| EDGE-02 | Phase 1 | Pending |
+| EDGE-03 | Phase 1 | Pending |
+| EDGE-04 | Phase 1 | Pending |
+| TEST-01 | Phase 2 | Pending |
+| TEST-02 | Phase 2 | Pending |
+| TEST-03 | Phase 2 | Pending |
+| TEST-04 | Phase 2 | Pending |
+| DATA-01 | Phase 3 | Pending |
+| DATA-02 | Phase 3 | Pending |
+| DATA-03 | Phase 3 | Pending |
+| DATA-04 | Phase 3 | Pending |
+| DATA-05 | Phase 3 | Pending |
+| DATA-06 | Phase 3 | Pending |
+| SNOW-01 | Phase 3 | Pending |
+| SNOW-02 | Phase 3 | Pending |
+| SNOW-03 | Phase 3 | Pending |
+| SNOW-04 | Phase 3 | Pending |
 
 **Coverage:**
 - v1 requirements: 24 total
-- Mapped to phases: 0
-- Unmapped: 24 ⚠️
+- Mapped to phases: 24
+- Unmapped: 0 ✓
 
 ---
 *Requirements defined: 2026-04-12*
-*Last updated: 2026-04-12 after milestone v1.0 scope revision (UDF data access)*
+*Last updated: 2026-04-12 — traceability populated after roadmap creation*

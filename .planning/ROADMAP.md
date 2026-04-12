@@ -1,0 +1,64 @@
+# Roadmap: XIRR Calculator
+
+## Overview
+
+Build a Snowpark Python UDF that computes XIRR for PE fund cash flows inside Snowflake. The work proceeds bottom-up: first prove the numerical core is correct locally, then validate it against Excel-known results, then wrap it in the Snowpark UDF with a full SQL-level data pipeline. Each phase delivers a independently verifiable capability before the next builds on it.
+
+## Phases
+
+**Phase Numbering:**
+- Integer phases (1, 2, 3): Planned milestone work
+- Decimal phases (2.1, 2.2): Urgent insertions (marked with INSERTED)
+
+Decimal phases appear between their surrounding integers in numeric order.
+
+- [ ] **Phase 1: Numerical Core** - XIRR solver engine with input validation and edge case handling (local, no Snowflake required)
+- [ ] **Phase 2: Test Suite** - Excel-verified test coverage proving the solver is correct across all known cash flow patterns
+- [ ] **Phase 3: Snowpark UDF & Data Pipeline** - Full UDF wrapping the proven core with Snowpark data access, SQL aggregation, and deployment configuration
+
+## Phase Details
+
+### Phase 1: Numerical Core
+**Goal**: A locally runnable Python module correctly computes XIRR for arbitrary cash flows using Brent's method, validates inputs, and returns NULL for all degenerate cases
+**Depends on**: Nothing (first phase)
+**Requirements**: NUM-01, NUM-02, NUM-03, NUM-04, NUM-05, NUM-06, INP-01, INP-02, INP-03, INP-04, EDGE-01, EDGE-02, EDGE-03, EDGE-04
+**Success Criteria** (what must be TRUE):
+  1. Given a valid list of cash flows and dates, the solver returns an XIRR rate matching Excel's output to at least 1e-7 tolerance using ACT/365 day-count
+  2. Given cash flows with no sign change (all-inflow or all-outflow), the function returns NULL without raising an exception
+  3. Given a convergence failure within the bracket, the function returns NULL (not 0.0, not NaN, not an exception)
+  4. Given multiple sign changes in the cash flow series, the function applies the documented deterministic selection strategy (smallest positive root) and returns a single scalar
+  5. Given multiple transactions on the same effective date, the function handles them correctly without errors
+**Plans**: TBD
+
+### Phase 2: Test Suite
+**Goal**: A pytest suite validates the numerical core against Excel-verified known answers and documents the NULL contract for every degenerate input pattern
+**Depends on**: Phase 1
+**Requirements**: TEST-01, TEST-02, TEST-03, TEST-04
+**Success Criteria** (what must be TRUE):
+  1. Running `pytest` passes with no failures across at least 5 Excel-verified XIRR cases spanning leap years
+  2. A test case for NAV-as-terminal-value (in-progress fund with market value as final cash flow) passes and produces the expected rate
+  3. Tests for single flow, all-positive, all-negative, and empty-after-filtering all return NULL and pass
+  4. Tests for the same fund with two different as-of dates produce two different XIRR values, both matching expected results
+**Plans**: TBD
+
+### Phase 3: Snowpark UDF & Data Pipeline
+**Goal**: A deployable Snowpark Python UDF queries hierarchy and transactions tables via DataFrames, aggregates cash flows in SQL, and computes XIRR — returning a scalar float or NULL
+**Depends on**: Phase 2
+**Requirements**: DATA-01, DATA-02, DATA-03, DATA-04, DATA-05, DATA-06, SNOW-01, SNOW-02, SNOW-03, SNOW-04
+**Success Criteria** (what must be TRUE):
+  1. The UDF, called with a fund ID and as-of date, returns the correct XIRR rate by querying live hierarchy and transactions tables through the Snowpark session
+  2. Cash flow aggregation happens via DataFrame operations in SQL before the solver runs — no full row-set is materialized in Python for large funds
+  3. The UDF returns NULL (SQL NULL, not Python None surfaced as an error) for funds with no qualifying cash flows after as-of filtering
+  4. The UDF deploys successfully as a permanent Snowpark Python UDF with scipy and numpy versions pinned to the Snowflake Anaconda channel
+**Plans**: TBD
+
+## Progress
+
+**Execution Order:**
+Phases execute in numeric order: 1 → 2 → 3
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 1. Numerical Core | 0/? | Not started | - |
+| 2. Test Suite | 0/? | Not started | - |
+| 3. Snowpark UDF & Data Pipeline | 0/? | Not started | - |
