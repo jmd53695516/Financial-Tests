@@ -7,15 +7,21 @@
 
 Requirements for initial release. Each maps to roadmap phases.
 
+### Data Access
+
+- [ ] **DATA-01**: UDF uses Snowpark session to query hierarchy and transactions tables directly
+- [ ] **DATA-02**: UDF joins transactions to hierarchy table to determine cash flow types (market value vs IRR cash flows)
+- [ ] **DATA-03**: UDF applies hierarchy weight column to compute signed amounts (weight controls +/- sign)
+- [ ] **DATA-04**: UDF filters transactions where GL posted date is after the as-of date parameter
+- [ ] **DATA-05**: UDF aggregates cash flows via DataFrames in SQL before XIRR computation (critical for 2M+ row funds)
+- [ ] **DATA-06**: UDF computes NAV/market value via hierarchy join on separate ID for terminal cash flow
+
 ### Input Handling
 
-- [ ] **INP-01**: UDF accepts parallel arrays of amounts, effective dates, GL posted dates, and a scalar as-of date parameter
-- [ ] **INP-02**: UDF excludes transactions where GL posted date is after the as-of date
-- [ ] **INP-03**: UDF uses effective dates (not GL dates) for XIRR day-fraction calculation
-- [ ] **INP-04**: Sign convention enforced — outflows negative, inflows positive (via upstream weight multiplication)
-- [ ] **INP-05**: UDF sorts inputs internally by effective date — callers need not pre-sort
-- [ ] **INP-06**: UDF validates that amounts and dates arrays are equal length
-- [ ] **INP-07**: UDF requires minimum 2 cash flows after as-of filtering; returns NULL otherwise
+- [ ] **INP-01**: UDF accepts fund identifier and scalar as-of date parameter
+- [ ] **INP-02**: UDF uses effective dates (not GL dates) for XIRR day-fraction calculation
+- [ ] **INP-03**: UDF sorts aggregated cash flows internally by effective date
+- [ ] **INP-04**: UDF requires minimum 2 cash flows after as-of filtering; returns NULL otherwise
 
 ### Numerical Core
 
@@ -44,7 +50,7 @@ Requirements for initial release. Each maps to roadmap phases.
 
 - [ ] **SNOW-01**: UDF returns scalar float (NULL for no-solution) compatible with Snowpark UDF constraints
 - [ ] **SNOW-02**: UDF deployable as permanent Snowpark Python UDF with scipy and numpy dependencies
-- [ ] **SNOW-03**: UDF function is pure top-level (no class, no captured state) for Snowpark serialization compatibility
+- [ ] **SNOW-03**: UDF uses Snowpark session for table access within UDF execution context
 - [ ] **SNOW-04**: scipy/numpy versions pinned to match Snowflake Anaconda channel
 
 ## v2 Requirements
@@ -64,8 +70,7 @@ Requirements for initial release. Each maps to roadmap phases.
 
 | Feature | Reason |
 |---------|--------|
-| Stored procedure creation | User deploys the calling stored procedure themselves |
-| Table DDL (hierarchy, transactions) | Tables already exist; UDF receives pre-computed data |
+| Table DDL (hierarchy, transactions) | Tables already exist; UDF queries them directly |
 | MOIC / DPI / RVPI metrics | Different calculations, not rate-of-return; separate UDFs if needed |
 | Modified IRR (MIRR) | Different algorithm and use case |
 | FX / currency conversion | Data pipeline concern handled upstream |
@@ -84,10 +89,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 | _(populated during roadmap creation)_ | | |
 
 **Coverage:**
-- v1 requirements: 22 total
+- v1 requirements: 24 total
 - Mapped to phases: 0
-- Unmapped: 22 ⚠️
+- Unmapped: 24 ⚠️
 
 ---
 *Requirements defined: 2026-04-12*
-*Last updated: 2026-04-12 after initial definition*
+*Last updated: 2026-04-12 after milestone v1.0 scope revision (UDF data access)*

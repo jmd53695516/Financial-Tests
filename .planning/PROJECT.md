@@ -31,20 +31,33 @@ Accurate XIRR calculation that handles PE edge cases (multiple IRRs, non-converg
 - External function / API Gateway approach — Snowpark UDF only
 - Excel file I/O — data comes from Snowflake tables via stored procedure
 
+## Current Milestone: v1.0 XIRR Calculator
+
+**Goal:** Build an accurate XIRR calculator as a Snowpark Python UDF that queries fund data, aggregates cash flows, and computes XIRR — all within Snowflake.
+
+**Target features:**
+- Data access via Snowpark session — queries hierarchy and transactions tables directly
+- SQL-level aggregation (join, weight/sign application, as-of date filtering) via DataFrames for performance with 2M+ row funds
+- Numerical core using Brent's method with Excel-matching XIRR behavior
+- Edge case handling (all-inflow/outflow, multiple roots, same-day flows, NAV-as-terminal)
+- Comprehensive test suite validated against Excel results
+- Snowpark UDF compatibility (scipy/numpy, scalar return)
+
 ## Context
 
 - **Domain:** Private equity fund performance measurement
 - **Environment:** Snowflake Snowpark Python UDFs have a limited package ecosystem (numpy, scipy available; some packages restricted)
 - **Cash flow patterns:** PE funds have irregular capital calls (negative) and distributions (positive) with unpredictable timing — classic XIRR use case
-- **Data model:** Hierarchy table maps transaction types to calculations (market value vs IRR cash flows) with a weight column controlling sign (+/-). Transactions table holds fund data with both GL posted date and effective date. The hierarchy join + weight multiplication happens upstream in the stored procedure.
-- **Date logic:** UDF receives both effective dates (used for XIRR day fractions) and GL posted dates (used for as-of date filtering). An as-of date parameter controls which transactions are included.
+- **Data model:** Hierarchy table maps transaction types to calculations (market value vs IRR cash flows) with a weight column controlling sign (+/-). Transactions table holds fund data with both GL posted date and effective date.
+- **Data access:** UDF uses Snowpark session to query hierarchy and transactions tables directly via DataFrames. Performs join, weight/sign multiplication, as-of date filtering, and aggregation in SQL before computing XIRR. Funds can have 2M+ rows — aggregation in SQL is critical for performance.
+- **Date logic:** Effective dates used for XIRR day fractions. GL posted dates used for as-of date filtering. An as-of date parameter controls which transactions are included.
 - **NAV-as-terminal:** Market value (computed via hierarchy join on a different ID) is included as the final positive cash flow for in-progress fund IRR calculations.
-- **Integration:** Function will be called by a Snowflake stored procedure that passes pre-computed signed cash flows, effective dates, GL dates, and an as-of date
+- **Integration:** Snowpark Python UDF that handles the full pipeline — data retrieval, hierarchy join, weight multiplication, as-of filtering, aggregation, and XIRR computation
 - **Precision:** Should produce results consistent with Excel XIRR for standard cases
 
 ## Constraints
 
-- **Runtime:** Must run within Snowpark Python UDF execution environment
+- **Runtime:** Must run within Snowpark Python UDF execution environment with Snowpark session access
 - **Dependencies:** Limited to packages available in Snowflake's Anaconda channel (numpy, scipy are available)
 - **Output:** Single numeric rate (decimal) — no structured return objects needed
 - **Language:** Python
@@ -53,7 +66,8 @@ Accurate XIRR calculation that handles PE edge cases (multiple IRRs, non-converg
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| Snowpark UDF over external function | Simpler deployment, lower latency, no infrastructure to manage | -- Pending |
+| Snowpark UDF over external function | Simpler deployment, lower latency, no infrastructure to manage | Confirmed |
+| UDF queries tables directly | UDF uses Snowpark session to access hierarchy/transactions tables, aggregate via DataFrames — not a pass-through calculator | Confirmed |
 | Newton-Raphson / Brent's method for root finding | Standard numerical approach for IRR; scipy available in Snowpark | -- Pending |
 
 ## Evolution
@@ -74,4 +88,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-04-12 after initialization*
+*Last updated: 2026-04-12 after milestone v1.0 start*
