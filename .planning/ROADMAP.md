@@ -44,7 +44,7 @@ Plans:
   4. Tests for the same fund with two different as-of dates produce two different XIRR values, both matching expected results
 **Plans:** 1 plan
 Plans:
-- [ ] 02-01-PLAN.md -- Acceptance tests: 5 Excel-verified XIRR cases, NAV terminal value, NULL contract, as-of date filtering
+- [x] 02-01-PLAN.md -- Acceptance tests: 5 Excel-verified XIRR cases, NAV terminal value, NULL contract, as-of date filtering
 
 ### Phase 3: Snowpark UDF & Data Pipeline
 **Goal**: A deployable Snowpark Python UDF queries hierarchy and transactions tables via DataFrames, aggregates cash flows in SQL, and computes XIRR — returning a scalar float or NULL
