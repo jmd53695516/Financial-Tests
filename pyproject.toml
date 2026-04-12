@@ -1,0 +1,8 @@
+[project]
+name = "xirr-calculator"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = ["scipy>=1.10", "numpy>=1.24"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
