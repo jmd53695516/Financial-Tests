@@ -42,7 +42,9 @@ Plans:
   2. A test case for NAV-as-terminal-value (in-progress fund with market value as final cash flow) passes and produces the expected rate
   3. Tests for single flow, all-positive, all-negative, and empty-after-filtering all return NULL and pass
   4. Tests for the same fund with two different as-of dates produce two different XIRR values, both matching expected results
-**Plans**: TBD
+**Plans:** 1 plan
+Plans:
+- [ ] 02-01-PLAN.md -- Acceptance tests: 5 Excel-verified XIRR cases, NAV terminal value, NULL contract, as-of date filtering
 
 ### Phase 3: Snowpark UDF & Data Pipeline
 **Goal**: A deployable Snowpark Python UDF queries hierarchy and transactions tables via DataFrames, aggregates cash flows in SQL, and computes XIRR — returning a scalar float or NULL
@@ -63,5 +65,5 @@ Phases execute in numeric order: 1 -> 2 -> 3
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Numerical Core | 0/2 | Planning complete | - |
-| 2. Test Suite | 0/? | Not started | - |
+| 2. Test Suite | 0/1 | Planning complete | - |
 | 3. Snowpark UDF & Data Pipeline | 0/? | Not started | - |
