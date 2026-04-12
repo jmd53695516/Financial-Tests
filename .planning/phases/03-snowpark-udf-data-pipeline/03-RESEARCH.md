@@ -455,22 +455,13 @@ def run(session, fund_id, as_of_date):
 
 ---
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. **Calling convention: CALL vs SELECT**
-   - What we know: Stored procedures use `CALL CALCULATE_XIRR(...)` syntax; callers cannot use `SELECT CALCULATE_XIRR(...)` directly
-   - What's unclear: Whether the existing calling layer (stored procedure callers upstream) uses SELECT or CALL pattern
-   - Recommendation: User must confirm acceptable calling syntax. If SELECT is required, a thin SQL UDF wrapper calling the sproc is architecturally possible via Snowflake Scripting, but complex.
+1. **Calling convention: CALL vs SELECT** — RESOLVED: User chose pure Python UDF (not stored procedure). UDFs use standard SELECT syntax. No CALL needed.
 
-2. **Stage name and schema qualification**
-   - What we know: IMPORTS requires a stage path like `@MY_STAGE/xirr_calculator.zip`; table references like `session.table("TRANSACTIONS")` resolve relative to the session's current schema
-   - What's unclear: Target stage name, database/schema where tables live, whether EXECUTE AS CALLER ensures correct schema context
-   - Recommendation: Plan should include a task to confirm stage name and schema defaults; use schema-qualified table names (`SCHEMA.TRANSACTIONS`) to be safe.
+2. **Stage name and schema qualification** — RESOLVED: deploy.sql uses `@MY_STAGE` placeholder; human-verify checkpoint in Plan 02 confirms stage name before deployment.
 
-3. **Exact scipy/numpy version pinning**
-   - What we know: Versions must be pinned to Snowflake Anaconda channel availability; cannot be verified without live Snowflake access
-   - What's unclear: Exact version strings to use in PACKAGES clause
-   - Recommendation: Wave 0 or deployment prep task should query `INFORMATION_SCHEMA.PACKAGES` and capture version strings before writing DDL.
+3. **Exact scipy/numpy version pinning** — RESOLVED: deploy.sql includes `INFORMATION_SCHEMA.PACKAGES` query as a comment for pre-deployment verification.
 
 ---
 
