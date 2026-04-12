@@ -47,15 +47,18 @@ Plans:
 - [x] 02-01-PLAN.md -- Acceptance tests: 5 Excel-verified XIRR cases, NAV terminal value, NULL contract, as-of date filtering
 
 ### Phase 3: Snowpark UDF & Data Pipeline
-**Goal**: A deployable Snowpark Python UDF queries hierarchy and transactions tables via DataFrames, aggregates cash flows in SQL, and computes XIRR — returning a scalar float or NULL
+**Goal**: A deployable Snowpark Python UDF accepts pre-aggregated cash flow arrays (dates and amounts), computes XIRR using the Phase 1 solver, and returns a scalar float or NULL. A reference SQL query demonstrates the full data pipeline (join, filter, aggregate, call UDF).
 **Depends on**: Phase 2
 **Requirements**: DATA-01, DATA-02, DATA-03, DATA-04, DATA-05, DATA-06, SNOW-01, SNOW-02, SNOW-03, SNOW-04
 **Success Criteria** (what must be TRUE):
-  1. The UDF, called with a fund ID and as-of date, returns the correct XIRR rate by querying live hierarchy and transactions tables through the Snowpark session
-  2. Cash flow aggregation happens via DataFrame operations in SQL before the solver runs — no full row-set is materialized in Python for large funds
-  3. The UDF returns NULL (SQL NULL, not Python None surfaced as an error) for funds with no qualifying cash flows after as-of filtering
+  1. The UDF, called with date and amount arrays, returns the correct XIRR rate using the Phase 1 solver
+  2. Cash flow aggregation happens in SQL (reference query) before the UDF runs — the UDF receives pre-aggregated arrays
+  3. The UDF returns NULL (SQL NULL) for inputs with no qualifying cash flows
   4. The UDF deploys successfully as a permanent Snowpark Python UDF with scipy and numpy versions pinned to the Snowflake Anaconda channel
-**Plans**: TBD
+**Plans:** 2 plans
+Plans:
+- [ ] 03-01-PLAN.md -- UDF handler module wrapping Phase 1 solver with array-to-list conversion and unit tests
+- [ ] 03-02-PLAN.md -- Deployment DDL and reference SQL query demonstrating full data pipeline
 
 ## Progress
 
@@ -66,4 +69,4 @@ Phases execute in numeric order: 1 -> 2 -> 3
 |-------|----------------|--------|-----------|
 | 1. Numerical Core | 0/2 | Planning complete | - |
 | 2. Test Suite | 0/1 | Planning complete | - |
-| 3. Snowpark UDF & Data Pipeline | 0/? | Not started | - |
+| 3. Snowpark UDF & Data Pipeline | 0/2 | Planning complete | - |
