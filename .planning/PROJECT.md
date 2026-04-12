@@ -19,10 +19,9 @@ Accurate XIRR calculation that handles PE edge cases (multiple IRRs, non-converg
 ### Active
 
 - [ ] Performant with large datasets (hundreds of cash flows per fund, many funds)
-- [ ] Performant with large datasets (hundreds of cash flows per fund, many funds)
 - [ ] Compatible with Snowpark Python UDF constraints (limited package set)
 - [ ] Returns single rate value as output
-- [ ] Comprehensive test suite validating against known results
+- [x] Comprehensive test suite validating against known results — Validated in Phase 2: Test Suite (5 Excel-verified cases, NAV test, NULL contract, as-of date filtering)
 
 ### Out of Scope
 
@@ -88,4 +87,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-04-12 after Phase 1 (Numerical Core) complete*
+*Last updated: 2026-04-12 after Phase 2 (Test Suite) complete*
