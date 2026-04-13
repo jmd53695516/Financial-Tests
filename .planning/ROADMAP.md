@@ -57,8 +57,8 @@ Plans:
   4. The UDF deploys successfully as a permanent Snowpark Python UDF with scipy and numpy versions pinned to the Snowflake Anaconda channel
 **Plans:** 2 plans
 Plans:
-- [ ] 03-01-PLAN.md -- UDF handler module wrapping Phase 1 solver with array-to-list conversion and unit tests
-- [ ] 03-02-PLAN.md -- Deployment DDL and reference SQL query demonstrating full data pipeline
+- [x] 03-01-PLAN.md -- UDF handler module wrapping Phase 1 solver with array-to-list conversion and unit tests
+- [x] 03-02-PLAN.md -- Deployment DDL and reference SQL query demonstrating full data pipeline
 
 ## Progress
 
