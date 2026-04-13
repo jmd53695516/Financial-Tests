@@ -18,9 +18,9 @@ Accurate XIRR calculation that handles PE edge cases (multiple IRRs, non-converg
 
 ### Active
 
-- [ ] Performant with large datasets (hundreds of cash flows per fund, many funds)
-- [ ] Compatible with Snowpark Python UDF constraints (limited package set)
-- [ ] Returns single rate value as output
+- [x] Performant with large datasets (hundreds of cash flows per fund, many funds) — Validated in Phase 3: Stress tested with 2M rows, 1000 funds, 1.93ms/fund
+- [x] Compatible with Snowpark Python UDF constraints (limited package set) — Validated in Phase 3: Only scipy, numpy, and stdlib used
+- [x] Returns single rate value as output — Validated in Phase 3: UDF returns FLOAT or NULL
 - [x] Comprehensive test suite validating against known results — Validated in Phase 2: Test Suite (5 Excel-verified cases, NAV test, NULL contract, as-of date filtering)
 
 ### Out of Scope
@@ -48,10 +48,10 @@ Accurate XIRR calculation that handles PE edge cases (multiple IRRs, non-converg
 - **Environment:** Snowflake Snowpark Python UDFs have a limited package ecosystem (numpy, scipy available; some packages restricted)
 - **Cash flow patterns:** PE funds have irregular capital calls (negative) and distributions (positive) with unpredictable timing — classic XIRR use case
 - **Data model:** Hierarchy table maps transaction types to calculations (market value vs IRR cash flows) with a weight column controlling sign (+/-). Transactions table holds fund data with both GL posted date and effective date.
-- **Data access:** UDF uses Snowpark session to query hierarchy and transactions tables directly via DataFrames. Performs join, weight/sign multiplication, as-of date filtering, and aggregation in SQL before computing XIRR. Funds can have 2M+ rows — aggregation in SQL is critical for performance.
+- **Data access:** UDF is a pure calculator — accepts pre-aggregated ARRAY inputs from SQL. The calling SQL query handles join, weight/sign multiplication, as-of date filtering, and aggregation. Funds can have 2M+ rows — aggregation in SQL is critical for performance.
 - **Date logic:** Effective dates used for XIRR day fractions. GL posted dates used for as-of date filtering. An as-of date parameter controls which transactions are included.
 - **NAV-as-terminal:** Market value (computed via hierarchy join on a different ID) is included as the final positive cash flow for in-progress fund IRR calculations.
-- **Integration:** Snowpark Python UDF that handles the full pipeline — data retrieval, hierarchy join, weight multiplication, as-of filtering, aggregation, and XIRR computation
+- **Integration:** Snowpark Python UDF accepts pre-aggregated arrays, computes XIRR. Reference SQL query handles the full pipeline (join, filter, aggregate, call UDF). Inline secure variant available for Secure Data Sharing.
 - **Precision:** Should produce results consistent with Excel XIRR for standard cases
 
 ## Constraints
@@ -66,7 +66,8 @@ Accurate XIRR calculation that handles PE edge cases (multiple IRRs, non-converg
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
 | Snowpark UDF over external function | Simpler deployment, lower latency, no infrastructure to manage | Confirmed |
-| UDF queries tables directly | UDF uses Snowpark session to access hierarchy/transactions tables, aggregate via DataFrames — not a pass-through calculator | Confirmed |
+| Pure UDF with ARRAY inputs | UDF accepts pre-aggregated arrays from SQL — no session access, no stored procedure. SQL layer handles data pipeline. | Confirmed — Phase 3 |
+| Inline secure UDF for data sharing | All Python inlined in CREATE SECURE FUNCTION for Secure Data Sharing with client_id row-level security | Confirmed — Phase 3 |
 | Brent's method (brentq) for root finding | Standard numerical approach for IRR; scipy available in Snowpark; bracket subdivision over (-0.9999, 10.0) with 100 points | Confirmed — Phase 1 |
 
 ## Evolution
@@ -87,4 +88,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-04-12 after Phase 2 (Test Suite) complete*
+*Last updated: 2026-04-12 after Phase 3 (Snowpark UDF & Data Pipeline) complete*
