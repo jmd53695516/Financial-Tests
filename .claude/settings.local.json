@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node __TRACKED_VAR__/.claude/get-shit-done/bin/gsd-tools.cjs commit 'docs: start milestone v1.0 XIRR Calculator' --files .planning/PROJECT.md .planning/STATE.md .planning/REQUIREMENTS.md)"
+    ]
+  }
+}
